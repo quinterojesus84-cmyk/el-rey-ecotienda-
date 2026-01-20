@@ -1,0 +1,226 @@
+<div class="container">
+  <div class="row">
+    <div class="col-12">
+      <!-- Card principal -->
+      <div class="card">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+          <h3><i class="bi bi-cart-check"></i> Registro de Ventas</h3>
+          <div>
+            <button class="btn btn-light" (click)="nuevaVenta()">
+              <i class="bi bi-plus-circle"></i> Nueva Venta
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Formulario de venta -->
+          <div *ngIf="mostrarFormulario" class="card mb-4 border-danger">
+            <div class="card-header bg-light">
+              <h5>Registrar Nueva Venta</h5>
+            </div>
+            <div class="card-body">
+              <!-- Búsqueda de producto -->
+              <div class="row mb-4">
+                <div class="col-md-8">
+                  <label class="form-label">Buscar Producto (por ID o Nombre)</label>
+                  <input type="text" class="form-control" [(ngModel)]="busquedaProducto" 
+                         (input)="buscarProducto()" placeholder="Escribe el ID o nombre del producto...">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cantidad</label>
+                  <input type="number" class="form-control" [(ngModel)]="cantidadAAgregar" 
+                         min="1" placeholder="Cantidad">
+                </div>
+              </div>
+
+              <!-- Lista de productos filtrados -->
+              <div *ngIf="busquedaProducto" class="mb-4" style="max-height: 200px; overflow-y: auto;">
+                <div class="list-group">
+                  <button *ngFor="let producto of productosFiltrados" 
+                          type="button"
+                          class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                          (click)="agregarAlCarrito(producto)"
+                          [disabled]="producto.stock === 0">
+                    <div>
+                      <strong>ID: {{ producto.id }}</strong> - {{ producto.nombre }}
+                      <br>
+                      <small class="text-muted">Precio: ${{ producto.precio | number:'1.2-2' }} | Stock: {{ producto.stock }}</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">
+                      <i class="bi bi-plus-circle"></i> Agregar
+                    </span>
+                  </button>
+                  <div *ngIf="productosFiltrados.length === 0" class="list-group-item text-center text-muted">
+                    No se encontraron productos
+                  </div>
+                </div>
+              </div>
+
+              <!-- Carrito de compras -->
+              <div *ngIf="carrito.length > 0" class="card bg-light mb-3">
+                <div class="card-header">
+                  <h6><i class="bi bi-cart3"></i> Carrito de Compras</h6>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-sm">
+                      <thead>
+                        <tr>
+                          <th>Producto</th>
+                          <th>Precio Unit.</th>
+                          <th>Cantidad</th>
+                          <th>Subtotal</th>
+                          <th>Acciones</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let item of carrito; let i = index">
+                          <td>{{ item.producto.nombre }}</td>
+                          <td>${{ item.producto.precio | number:'1.2-2' }}</td>
+                          <td>
+                            <input type="number" 
+                                   class="form-control form-control-sm" 
+                                   style="width: 80px;"
+                                   [value]="item.cantidad"
+                                   (change)="modificarCantidad(item, +$any($event.target).value)"
+                                   min="1"
+                                   [max]="item.producto.stock">
+                          </td>
+                          <td><strong>${{ item.subtotal | number:'1.2-2' }}</strong></td>
+                          <td>
+                            <button type="button" class="btn btn-sm btn-danger" (click)="eliminarDelCarrito(i)">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                      <tfoot>
+                        <tr class="table-success">
+                          <td colspan="3" class="text-end"><strong>TOTAL A PAGAR:</strong></td>
+                          <td colspan="2"><h5 class="mb-0">${{ totalAPagar | number:'1.2-2' }}</h5></td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Calculadora de Cambio -->
+              <div *ngIf="carrito.length > 0" class="card border-success mb-3">
+                <div class="card-header bg-success text-white">
+                  <h6 class="mb-0"><i class="bi bi-calculator"></i> Calculadora de Cambio</h6>
+                </div>
+                <div class="card-body">
+                  <div class="row align-items-end">
+                    <div class="col-md-4">
+                      <label class="form-label fw-bold">Total a Pagar:</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-warning fw-bold">$</span>
+                        <input type="text" class="form-control fw-bold" 
+                               [value]="totalAPagar | number:'1.2-2'" 
+                               readonly style="background: #fff3cd;">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label fw-bold">Pago del Cliente:</label>
+                      <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" 
+                               class="form-control" 
+                               [(ngModel)]="pagoCliente"
+                               (input)="calcularCambio()"
+                               placeholder="0.00"
+                               step="0.01"
+                               min="0">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label fw-bold">Cambio a Devolver:</label>
+                      <div class="input-group">
+                        <span class="input-group-text" [ngClass]="cambio < 0 ? 'bg-danger text-white' : 'bg-success text-white'">$</span>
+                        <input type="text" 
+                               class="form-control fw-bold text-end" 
+                               [value]="cambio | number:'1.2-2'" 
+                               readonly
+                               [ngClass]="cambio < 0 ? 'bg-danger text-white' : 'bg-success text-white'">
+                      </div>
+                      <small *ngIf="cambio < 0" class="text-danger">
+                        <i class="bi bi-exclamation-triangle"></i> Falta: ${{ (cambio * -1) | number:'1.2-2' }}
+                      </small>
+                      <small *ngIf="cambio >= 0 && pagoCliente > 0" class="text-success">
+                        <i class="bi bi-check-circle"></i> Pago correcto
+                      </small>
+                    </div>
+                  </div>
+
+                  <!-- Botones de pago rápido -->
+                  <div class="mt-3">
+                    <label class="form-label fw-bold"><i class="bi bi-cash-stack"></i> Pago Rápido:</label>
+                    <div class="d-flex gap-2 flex-wrap">
+                      <button type="button" class="btn btn-outline-success btn-sm" (click)="setPagoRapido(50)">$50</button>
+                      <button type="button" class="btn btn-outline-success btn-sm" (click)="setPagoRapido(100)">$100</button>
+                      <button type="button" class="btn btn-outline-success btn-sm" (click)="setPagoRapido(200)">$200</button>
+                      <button type="button" class="btn btn-outline-success btn-sm" (click)="setPagoRapido(500)">$500</button>
+                      <button type="button" class="btn btn-outline-primary btn-sm" (click)="setPagoExacto()">
+                        <i class="bi bi-bullseye"></i> Pago Exacto
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="limpiarPago()">
+                        <i class="bi bi-eraser"></i> Limpiar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botones de acción -->
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-danger" (click)="registrarVenta()" [disabled]="carrito.length === 0">
+                  <i class="bi bi-check-circle"></i> Registrar Venta
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="cancelar()">
+                  <i class="bi bi-x-circle"></i> Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de ventas -->
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-danger">
+                <tr>
+                  <th>Producto</th>
+                  <th>Cantidad Total</th>
+                  <th>Precio Unit.</th>
+                  <th>Total</th>
+                  <th>N° Ventas</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ventaAgrupada of ventasAgrupadas">
+                  <td><strong>{{ ventaAgrupada.productoNombre }}</strong></td>
+                  <td>
+                    <span class="badge bg-primary">{{ ventaAgrupada.cantidad }}</span>
+                  </td>
+                  <td>${{ ventaAgrupada.precioUnitario | number:'1.2-2' }}</td>
+                  <td><strong>${{ ventaAgrupada.total | number:'1.2-2' }}</strong></td>
+                  <td>
+                    <span class="badge bg-info">{{ ventaAgrupada.ventas.length }}</span>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-danger" (click)="cancelarVentaAgrupada(ventaAgrupada)">
+                      <i class="bi bi-x-circle"></i> Cancelar
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="ventasAgrupadas.length === 0">
+                  <td colspan="6" class="text-center">No hay ventas registradas</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

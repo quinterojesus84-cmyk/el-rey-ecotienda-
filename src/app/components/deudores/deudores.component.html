@@ -1,0 +1,137 @@
+<div class="container">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h3><i class="bi bi-people"></i> Gestión de Deudores</h3>
+          <div>
+            <button class="btn btn-light me-2" (click)="cargarConSaldo()">
+              <i class="bi bi-funnel"></i> Con Saldo Pendiente
+            </button>
+            <button class="btn btn-light" (click)="nuevoDeudor()">
+              <i class="bi bi-plus-circle"></i> Nuevo Deudor
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Buscador -->
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <div class="search-container">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" 
+                       class="form-control search-input" 
+                       [(ngModel)]="busqueda"
+                       (ngModelChange)="filtrarDeudores()"
+                       placeholder="Buscar por nombre, apellidos o notas...">
+                <button class="btn-clear" *ngIf="busqueda" (click)="limpiarBusqueda()">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario -->
+          <div *ngIf="mostrarFormulario" class="card mb-4 border-primary">
+            <div class="card-header bg-light">
+              <h5>{{ modoEdicion ? 'Editar Deudor' : 'Nuevo Deudor' }}</h5>
+            </div>
+            <div class="card-body">
+              <form (ngSubmit)="guardarDeudor()">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Nombre *</label>
+                    <input type="text" class="form-control" [(ngModel)]="deudorNuevo.nombre" 
+                           name="nombre" required>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Apellidos *</label>
+                    <input type="text" class="form-control" [(ngModel)]="deudorNuevo.apellidos" 
+                           name="apellidos" required>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Monto Deuda *</label>
+                    <input type="number" class="form-control" [(ngModel)]="deudorNuevo.montoDeuda" 
+                           name="montoDeuda" min="0" step="0.01" required>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Monto Pagado</label>
+                    <input type="number" class="form-control" [(ngModel)]="deudorNuevo.montoPagado" 
+                           name="montoPagado" min="0" step="0.01">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Fecha Deuda *</label>
+                    <input type="date" class="form-control" [(ngModel)]="deudorNuevo.fechaDeuda" 
+                           name="fechaDeuda" required>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-12 mb-3">
+                    <label class="form-label">Notas</label>
+                    <textarea class="form-control" [(ngModel)]="deudorNuevo.notas" 
+                              name="notas" rows="2"></textarea>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> {{ modoEdicion ? 'Actualizar' : 'Guardar' }}
+                  </button>
+                  <button type="button" class="btn btn-secondary" (click)="cancelar()">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tabla de deudores -->
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-primary">
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre Completo</th>
+                  <th>Monto Deuda</th>
+                  <th>Monto Pagado</th>
+                  <th>Saldo Pendiente</th>
+                  <th>Fecha Deuda</th>
+                  <th>Notas</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let deudor of deudoresFiltrados">
+                  <td>{{ deudor.id }}</td>
+                  <td>{{ deudor.nombre }} {{ deudor.apellidos }}</td>
+                  <td>${{ deudor.montoDeuda | number:'1.2-2' }}</td>
+                  <td>${{ deudor.montoPagado | number:'1.2-2' }}</td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="calcularSaldo(deudor) > 0 ? 'bg-danger' : 'bg-success'">
+                      ${{ calcularSaldo(deudor) | number:'1.2-2' }}
+                    </span>
+                  </td>
+                  <td>{{ deudor.fechaDeuda | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ deudor.notas }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-warning me-1" (click)="editarDeudor(deudor)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" (click)="eliminarDeudor(deudor.id!)">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="deudores.length === 0">
+                  <td colspan="8" class="text-center">No hay deudores registrados</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

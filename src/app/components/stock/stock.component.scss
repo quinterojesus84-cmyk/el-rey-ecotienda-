@@ -1,0 +1,184 @@
+.card-header h3 {
+  margin: 0;
+}
+
+// Buscador
+.search-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    color: #6c757d;
+    font-size: 1.1rem;
+    pointer-events: none;
+    z-index: 2;
+  }
+  
+  .search-input {
+    padding-left: 2.5rem;
+    padding-right: 3rem;
+    border: 2px solid #dee2e6;
+    border-radius: 25px;
+    font-size: 1rem;
+    transition: all 0.3s;
+    
+    &:focus {
+      outline: none;
+      border-color: #ffc107;
+      box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+    }
+  }
+  
+  .btn-clear {
+    position: absolute;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+    z-index: 2;
+    
+    &:hover {
+      background: #f8f9fa;
+      color: #dc3545;
+    }
+    
+    i {
+      font-size: 1.2rem;
+    }
+  }
+}
+
+.table-warning td, .table-warning th {
+  vertical-align: middle;
+}
+
+.form-control-sm {
+  transition: border-color 0.2s ease;
+  
+  &:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+  }
+}
+
+.badge {
+  font-size: 0.9em;
+  padding: 0.4em 0.6em;
+}
+
+.form-check-input:checked {
+  background-color: #ffc107;
+  border-color: #ffc107;
+}
+
+// Estilos para los controles mejorados
+.card.border-warning {
+  border-width: 2px;
+  box-shadow: 0 2px 4px rgba(255, 193, 7, 0.1);
+  
+  .card-body {
+    background: linear-gradient(to right, #fff8e1 0%, #ffffff 100%);
+  }
+}
+
+.btn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  
+  .btn-group {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+}
+
+.btn {
+  transition: all 0.3s ease;
+  font-weight: 500;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.btn-outline-warning:hover {
+  background-color: #ffc107;
+  border-color: #ffc107;
+  color: white;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: white;
+}
+
+.form-check-label {
+  cursor: pointer;
+  user-select: none;
+  
+  i {
+    margin-right: 5px;
+  }
+}
+
+@media print {
+  .btn, .form-check, .card-header, input[type="number"], .btn-toolbar {
+    display: none !important;
+  }
+  
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  
+  .table {
+    font-size: 12px;
+  }
+}
+
+.alert {
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .btn-toolbar {
+    flex-direction: column;
+    gap: 10px !important;
+    
+    .btn-group {
+      width: 100%;
+      
+      .btn {
+        flex: 1;
+      }
+    }
+  }
+}
